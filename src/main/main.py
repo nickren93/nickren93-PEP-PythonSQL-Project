@@ -112,7 +112,7 @@ def write_user_analytics(csv_file_path):
     records = cursor.fetchall()
 
     with open(csv_file_path, 'w') as f:
-        r.write('userId,avgDuration,numCalls')
+        f.write('userId,avgDuration,numCalls')
         for r in records:
             f.write(f"{r[0]},{r[1]},{r[2]}\n")
 
@@ -131,7 +131,7 @@ def write_ordered_calls(csv_file_path):
     records = cursor.fetchall()
 
     with open(csv_file_path, 'w') as f:
-        r.write('callId,phoneNumber,startTime,endTime,direction,userId')
+        f.write('callId,phoneNumber,startTime,endTime,direction,userId')
         for r in records:
             f.write(f"{r[0]},{r[1]},{r[2]},{r[3]},{r[4]},{r[5]}\n")
 
