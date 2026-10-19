@@ -97,14 +97,37 @@ def load_and_clean_call_logs(file_path):
 # example: 1,105.0,4 - where 1 is the userId, 105.0 is the avgDuration, and 4 is the numCalls.
 def write_user_analytics(csv_file_path):
 
-    print("TODO: write_user_analytics")
+    # print("TODO: write_user_analytics")
+    cursor.execute(
+        '''
+            SELECT userId, AVG(endTime - startTime), COUNT(userId)
+            FROM callLogs GROUP BY userId;
+        '''
+    )
+    records = cursor.fetchall()
+
+    with open(csv_file_path, 'a') as f:
+        for r in records:
+            f.write(f"{r[0]},{r[1]},{r[2]}\n")
 
 
 # This function will write the callLogs ordered by userId, then start time.
 # Then, write the ordered callLogs to orderedCalls.csv
 def write_ordered_calls(csv_file_path):
 
-    print("TODO: write_ordered_calls")
+    # print("TODO: write_ordered_calls")
+    cursor.execute(
+        '''
+            SELECT * FROM callLogs ORDER BY userId, startTime;
+        '''
+    )
+    
+    records = cursor.fetchall()
+
+    with open(csv_file_path, 'a') as f:
+        for r in records:
+            f.write(f"{r[0]},{r[1]},{r[2]},{r[3]},{r[4]},{r[5]}\n")
+
 
 
 
