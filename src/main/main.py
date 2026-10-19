@@ -54,13 +54,42 @@ def main():
 # This function will load the users.csv file into the users table, discarding any records with incomplete data
 def load_and_clean_users(file_path):
 
-    print("TODO: load_users")
+    # print("TODO: load_users")
+    with open (file_path, "r") as f:
+        records = list(csv.reader(f))
+        for r in records[1:]:
+            if len(r) == 2 and ('' not in r):
+                cursor.execute(
+                    '''
+                        INSERT INTO users (firstName, lastName) 
+                        VALUES (?, ?);
+                    ''',
+                    (r[0], r[1])
+                )
 
 
 # This function will load the callLogs.csv file into the callLogs table, discarding any records with incomplete data
 def load_and_clean_call_logs(file_path):
+    cursor.execute(
+        '''
+            SELECT userId FROM users;
+        '''
+    )
+    user_ids = {t[0] for t in cursor.fetchall()}
 
-    print("TODO: load_call_logs")
+    # print("TODO: load_call_logs")
+    with open(file_path, "r") as f:
+        records = list(csv.reader(f))
+        
+        for r in records[1:]:
+            if len(r) == 5 and ('' not in r) and int(r[4]) in user_ids:
+                cursor.execute(
+                    '''
+                        INSERT INTO callLogs (phoneNumber, startTime, endTime, direction, userId)
+                        VALUES (?, ?, ?, ?, ?);
+                    ''',
+                    (r[0], int(r[1]), int(r[2]), r[3], int(r[4]))
+                )
 
 
 # This function will write analytics data to testUserAnalytics.csv - average call time, and number of calls per user.
