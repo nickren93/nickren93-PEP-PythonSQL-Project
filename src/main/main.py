@@ -58,6 +58,7 @@ def load_and_clean_users(file_path):
     with open (file_path, "r") as f:
         records = list(csv.reader(f))
         for r in records[1:]:
+            r = [e.strip() for e in r] # clean all the spaces before and after
             if len(r) == 2 and ('' not in r):
                 cursor.execute(
                     '''
@@ -70,19 +71,23 @@ def load_and_clean_users(file_path):
 
 # This function will load the callLogs.csv file into the callLogs table, discarding any records with incomplete data
 def load_and_clean_call_logs(file_path):
+    '''
     cursor.execute(
         '''
             SELECT userId FROM users;
         '''
     )
     user_ids = {t[0] for t in cursor.fetchall()}
+    '''
 
     # print("TODO: load_call_logs")
     with open(file_path, "r") as f:
         records = list(csv.reader(f))
         
         for r in records[1:]:
-            if len(r) == 5 and ('' not in r) and int(r[4]) in user_ids:
+            r = [e.strip() for e in r] # clean all the spaces before and after
+            # if len(r) == 5 and ('' not in r) and int(r[4]) in user_ids:
+            if len(r) == 5 and ('' not in r):
                 cursor.execute(
                     '''
                         INSERT INTO callLogs (phoneNumber, startTime, endTime, direction, userId)
@@ -106,7 +111,8 @@ def write_user_analytics(csv_file_path):
     )
     records = cursor.fetchall()
 
-    with open(csv_file_path, 'a') as f:
+    with open(csv_file_path, 'w') as f:
+        r.write('userId,avgDuration,numCalls')
         for r in records:
             f.write(f"{r[0]},{r[1]},{r[2]}\n")
 
@@ -124,7 +130,8 @@ def write_ordered_calls(csv_file_path):
     
     records = cursor.fetchall()
 
-    with open(csv_file_path, 'a') as f:
+    with open(csv_file_path, 'w') as f:
+        r.write('callId,phoneNumber,startTime,endTime,direction,userId')
         for r in records:
             f.write(f"{r[0]},{r[1]},{r[2]},{r[3]},{r[4]},{r[5]}\n")
 
